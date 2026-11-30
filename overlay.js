@@ -187,13 +187,19 @@
     reader.readAsDataURL(file);
   }
   function mountBgCard() {
-    if (!isMainApp || document.getElementById('agycn-bg-card')) return;
-    const dlg = document.querySelector('[role="dialog"],[class*="modal"],[class*="dialog"]');
-    if (!dlg) return;
-    // 只在「外观 Appearance」设置页里挂载
-    const txt = dlg.innerText || '';
-    if (!/Dark Theme|深色主题/.test(txt) || !/Light Theme|浅色主题/.test(txt)) return;
-    const anchor = Array.from(dlg.querySelectorAll('h1,h2,h3,div,span'))
+    if (!isMainApp || document.getElementById('agycn-bg-card') || !document.body) return;
+    // 遍历所有弹窗容器，避免 querySelector 误命中排在前面但隐藏的空弹窗；找不到再回退到 document.body
+    const dlgs = Array.from(document.querySelectorAll('[role="dialog"],[class*="modal"],[class*="dialog"]'));
+    let root = dlgs.find(d => {
+      const t = d.innerText || '';
+      return /Dark Theme|深色主题/.test(t) && /Light Theme|浅色主题/.test(t);
+    });
+    if (!root) {
+      const bt = document.body.innerText || '';
+      if (!/Dark Theme|深色主题/.test(bt) || !/Light Theme|浅色主题/.test(bt)) return;
+      root = document.body;
+    }
+    const anchor = Array.from(root.querySelectorAll('h1,h2,h3,div,span'))
       .find(e => e.childElementCount === 0 && /^(深色主题 Dark Theme|Dark Theme|深色主题)$/.test((e.textContent || '').trim()));
     if (!anchor || !anchor.parentElement) return;
     const card = document.createElement('div');
@@ -216,7 +222,7 @@
       '</div>';
     // 向上找到纵向排版容器的直接子块，确保独立占满一行，不和标题挤在同一行
     let host = anchor;
-    while (host.parentElement && host.parentElement !== dlg) {
+    while (host.parentElement && host.parentElement !== root) {
       const cs = getComputedStyle(host.parentElement);
       const isVert = cs.display === 'block' || (cs.display.includes('flex') && cs.flexDirection === 'column');
       if (isVert && host.parentElement.children.length >= 2 && host.getBoundingClientRect().width > 300) break;
@@ -370,6 +376,14 @@
     themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style', 'data-theme'] });
     themeObs.observe(document.body, { attributes: true, attributeFilter: ['class', 'style'] });
     setInterval(pruneDisconnected, 60000);
+    // 点击打开设置或切换「外观」标签时立即补挂背景卡片，避免首次打开漏挂
+    document.addEventListener('click', () => {
+      if (!document.getElementById('agycn-bg-card')) {
+        setTimeout(mountBgCard, 120);
+        setTimeout(mountBgCard, 450);
+      }
+      if (!document.getElementById('agycn-lang-btn')) setTimeout(mountLangToggle, 150);
+    }, true);
     let mountTimer = null;
     new MutationObserver(muts => {
       if (langEnabled) {
@@ -382,7 +396,7 @@
       if (!mountTimer) mountTimer = setTimeout(() => {
         mountTimer = null;
         if (!document.getElementById('agycn-lang-btn')) mountLangToggle();
-        if (!document.getElementById('agycn-bg-card') && document.querySelector('[role="dialog"],[class*="modal"],[class*="dialog"]')) mountBgCard();
+        if (!document.getElementById('agycn-bg-card')) mountBgCard();
       }, 250);
     }).observe(document.body, { childList: true, subtree: true, characterData: true,
       attributes: true, attributeFilter: ATTRS });
