@@ -821,6 +821,16 @@
     "Workflows": "工作流",
     "Worktree": "工作树",
     "Browsing data": "浏览数据",
-    "Inline Actions": "内联操作"
+    "Inline Actions": "内联操作",
+    "Unread": "未读",
+    "Idle": "空闲",
+    "Search settings": "搜索设置",
+    "You can upgrade to a Google AI Ultra plan to receive higher rate limits.": "升级至 Google AI Ultra 方案可获得更高的使用限额。",
+    "Upgrade to AI Ultra": "升级至 AI Ultra",
+    "API Keys": "API 密钥",
+    "your Google AI Studio key": "你的 Google AI Studio 密钥",
+    "to use Gemini models at API pricing for chats on this computer.": "，以便在本机对话中按 API 计费使用 Gemini 模型。",
+    "Gemini API Key": "Gemini API 密钥",
+    "Enter API key": "输入 API 密钥"
   }
 }

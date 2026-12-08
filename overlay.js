@@ -10,8 +10,10 @@
     map.set(k.toLowerCase(), v);
   }
   const ATTRS = ['title', 'aria-label', 'placeholder'];
-  // 这些区域内绝不翻译：输入框、代码、编辑器、对话内容（Markdown 渲染区）
+  // 文本节点跳过的区域（含输入框、代码、对话正文）
   const SKIP = 'textarea,input,pre,code,script,style,[contenteditable="true"],.monaco-editor,.markdown,.prose,[class*="markdown"],[class*="message-content"],[data-agycn-skip="1"]';
+  // 属性（placeholder / aria-label / title）允许作用于 input/textarea，但不碰代码区和对话正文
+  const SKIP_ATTR = 'pre,code,script,style,.monaco-editor,.markdown,.prose,[class*="markdown"],[class*="message-content"],[data-agycn-skip="1"]';
 
   const U = { s: '秒', m: '分钟', h: '小时', d: '天', w: '周', mo: '个月', y: '年' };
   const UL = { second: 's', minute: 'm', hour: 'h', day: 'd', week: 'w', month: 'mo', year: 'y' };
@@ -34,6 +36,7 @@
     [/^(\d+) files? changed$/i, (m) => '已更改 ' + m[1] + ' 个文件'],
     [/^Worked for (.+)$/i, (m) => { const d = dur(m[1]); return d && '已工作 ' + d; }],
     [/^Show (\d+) breakdowns?$/i, (m) => '显示 ' + m[1] + ' 项明细'],
+    [/^Show (\d+) More$/i, (m) => '显示另外 ' + m[1] + ' 项'],
     [/^\(([\d,]+) tokens\)$/i, (m) => '(' + m[1] + ' tokens)'],
     [/^You have used some of your (weekly|5-hour) limit, it will fully refresh in (.+)\.$/i,
       (m) => { const d = dur(m[2]); return d && '你已使用部分' + (m[1].toLowerCase() === 'weekly' ? '本周' : '5 小时') + '额度，将在 ' + d + '后完全恢复。'; }],
@@ -71,14 +74,14 @@
     if (missing && /^[A-Za-z][A-Za-z0-9 .,'&()/:+-]{1,60}$/.test(t) && missing.size < 2000) missing.add(t);
     return undefined;
   }
-  function skipped(el) {
-    return !el || (el.closest && el.closest(SKIP));
+  function skipped(el, attr) {
+    return !el || (el.closest && el.closest(attr ? SKIP_ATTR : SKIP));
   }
-  // 双语模式：短标签（菜单、标题、按钮）显示「中文 English」；长句和动态时间/数量只显示中文
+  // 双语模式：首字母大写的短标签显示「中文 English」；句子片段、长句和动态时间/数量只显示中文
   const BILINGUAL = true;
   function label(src, res) {
     const t = src.trim(), zh = res.text;
-    if (!BILINGUAL || res.dynamic || t.length > 32 || /[.?!:]$/.test(t) || /\d/.test(t) || zh === t) return zh;
+    if (!BILINGUAL || res.dynamic || t.length > 32 || !/^[A-Z]/.test(t) || /[.?!:]$/.test(t) || /\d/.test(t) || zh === t) return zh;
     return zh + ' ' + t;
   }
   // 设置侧栏里的分组标题：做成不可点的小号灰色标题，避免误点
@@ -333,7 +336,7 @@
     }
   }
   function doEl(el) {
-    if (!langEnabled || skipped(el)) return;
+    if (!langEnabled || skipped(el, true)) return;
     for (const a of ATTRS) {
       const v = el.getAttribute(a);
       if (!v) continue;
