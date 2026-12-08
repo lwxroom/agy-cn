@@ -803,6 +803,24 @@
     "Reset to preset": "重置为预设",
     "Send Now": "立即发送",
     "Sends after agent finishes working": "智能体完成工作后发送",
-    "Side Question": "侧边提问"
+    "Side Question": "侧边提问",
+    "Turbo": "极速",
+    "Scope": "范围",
+    "Full access": "完整访问权限",
+    "Strict Mode": "严格模式",
+    "Hooks": "钩子",
+    "Fork": "派生",
+    "Local": "本地",
+    "Cloud": "云端",
+    "Off": "关闭",
+    "On": "开启",
+    "Always Proceed": "始终继续",
+    "Agent Decides": "由智能体决定",
+    "Review Policy": "审核策略",
+    "Subagents": "子智能体",
+    "Workflows": "工作流",
+    "Worktree": "工作树",
+    "Browsing data": "浏览数据",
+    "Inline Actions": "内联操作"
   }
 }
